@@ -1,22 +1,25 @@
 import hre from "hardhat";
+import { ethers } from "ethers";
 
 async function main() {
   console.log("🚀 Deploying and Testing Patent Smart Contract...");
   console.log("==================================================");
   
   try {
-    // Deploy the Patent contract
+    // Setup provider and deployer (using hardhat account #0)
     console.log("📄 Deploying Patent contract...");
-    const Patent = await hre.ethers.getContractFactory("Patent");
-    const patent = await Patent.deploy();
+    const provider = new ethers.JsonRpcProvider("http://127.0.0.1:8545");
+    const deployer = new ethers.Wallet("0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80", provider);
+    
+    // Deploy the Patent contract
+    const PatentArtifact = await hre.artifacts.readArtifact("Patent");
+    const PatentFactory = new ethers.ContractFactory(PatentArtifact.abi, PatentArtifact.bytecode, deployer);
+    const patent = await PatentFactory.deploy();
     
     await patent.waitForDeployment();
     const patentAddress = await patent.getAddress();
     
     console.log("✅ Patent contract deployed to:", patentAddress);
-    
-    // Get deployer info
-    const [deployer] = await hre.ethers.getSigners();
     console.log("👤 Deployed by account:", deployer.address);
     
     // Verify initial state
@@ -68,10 +71,10 @@ async function main() {
     
     // Test 5: Transfer patent
     console.log("\n🔄 Test 5: Transferring patent...");
-    const [, user1] = await hre.ethers.getSigners();
-    const transferTx = await patent.transferPatent(1, user1.address);
+    const user1Address = "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"; // Hardhat account #1
+    const transferTx = await patent.transferPatent(1, user1Address);
     await transferTx.wait();
-    console.log("✅ Patent transferred to:", user1.address);
+    console.log("✅ Patent transferred to:", user1Address);
     
     // Verify transfer
     const updatedPatentData = await patent.getPatent(1);
@@ -79,6 +82,7 @@ async function main() {
     
     // Test 6: Update IPFS hash (as new owner)
     console.log("\n🔗 Test 6: Updating IPFS hash...");
+    const user1 = new ethers.Wallet("0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d", provider); // Hardhat account #1
     const newIpfsHash = "QmUpdatedPatentHash987654321";
     const updateTx = await patent.connect(user1).updatePatentIPFS(1, newIpfsHash);
     await updateTx.wait();
