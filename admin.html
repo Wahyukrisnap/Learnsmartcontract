@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin - Hak Paten Tanaman Aglonema</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .admin-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 2rem;
+        }
+        
+        .admin-header {
+            background: linear-gradient(135deg, #2c5530, #4CAF50);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            border-left: 4px solid #4CAF50;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2c5530;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .filters {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .filter-row {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .filter-group label {
+            font-weight: bold;
+            color: #333;
+            font-size: 0.9rem;
+        }
+        
+        .applications-table {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .table-header {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-bottom: 2px solid #4CAF50;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        th {
+            background: #f8f9fa;
+            font-weight: bold;
+            color: #333;
+            position: sticky;
+            top: 0;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .status-badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-approved {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .action-btn {
+            padding: 0.3rem 0.8rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            margin: 0 0.2rem;
+        }
+        
+        .btn-view {
+            background: #007bff;
+            color: white;
+        }
+        
+        .btn-approve {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-reject {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .no-data {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+        
+        .blockchain-confirmed {
+            color: #28a745;
+            font-weight: bold;
+        }
+        
+        .blockchain-confirmed small {
+            color: #666;
+            font-family: monospace;
+            display: block;
+            margin-top: 2px;
+        }
+        
+        .export-btn {
+            background: #17a2b8;
+            color: white;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 10px;
+            width: 80%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover {
+            color: black;
+        }
+        
+        .detail-section {
+            margin: 1rem 0;
+            padding: 1rem;
+            background: #f9f9f9;
+            border-radius: 8px;
+        }
+        
+        .detail-section h4 {
+            color: #2c5530;
+            margin-bottom: 0.5rem;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 0.5rem;
+        }
+        
+        .detail-row {
+            display: flex;
+            margin: 0.3rem 0;
+        }
+        
+        .detail-label {
+            font-weight: bold;
+            width: 150px;
+            color: #555;
+        }
+        
+        .detail-value {
+            flex: 1;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1>🏛️ Dashboard Admin</h1>
+            <p>Sistem Manajemen Hak Paten Tanaman Aglonema</p>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="totalApplications">0</div>
+                <div class="stat-label">Total Pendaftaran</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="pendingApplications">0</div>
+                <div class="stat-label">Menunggu Review</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="approvedApplications">0</div>
+                <div class="stat-label">Disetujui</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="rejectedApplications">0</div>
+                <div class="stat-label">Ditolak</div>
+            </div>
+        </div>
+        
+        <div class="filters">
+            <h3>🔍 Filter & Pencarian</h3>
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label>Status:</label>
+                    <select id="statusFilter">
+                        <option value="">Semua Status</option>
+                        <option value="Pending Review">Pending Review</option>
+                        <option value="Approved">Disetujui</option>
+                        <option value="Rejected">Ditolak</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Pencarian:</label>
+                    <input type="text" id="searchInput" placeholder="Cari nama, email, atau tanaman...">
+                </div>
+                <div class="filter-group">
+                    <label>Tanggal:</label>
+                    <input type="date" id="dateFilter">
+                </div>
+                <button onclick="applyFilters()" class="btn-primary">Terapkan Filter</button>
+                <button onclick="clearFilters()" class="btn-secondary">Reset</button>
+            </div>
+        </div>
+        
+        <div class="applications-table">
+            <div class="table-header">
+                <h3>📋 Daftar Pendaftaran</h3>
+                <div>
+                    <button onclick="exportData()" class="export-btn">📊 Export CSV</button>
+                    <button onclick="refreshData()" class="btn-primary">🔄 Refresh</button>
+                </div>
+            </div>
+            <div class="table-container">
+                <table id="applicationsTable">
+                    <thead>
+                        <tr>
+                            <th>No. Referensi</th>
+                            <th>Nama Pemohon</th>
+                            <th>Tanaman</th>
+                            <th>Varietas</th>
+                            <th>Tanggal Submit</th>
+                        <th>Status</th>
+                        <th>Blockchain</th>
+                        <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="applicationsBody">
+                        <tr>
+                            <td colspan="8" class="no-data">
+                                <p>Belum ada data pendaftaran.</p>
+                                <a href="index.html" class="btn-primary">Buat Pendaftaran Pertama</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal for viewing details -->
+    <div id="detailModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2>Detail Pendaftaran</h2>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+    
+    <script>
+        let allApplications = [];
+        let filteredApplications = [];
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            loadApplications();
+            updateStats();
+        });
+        
+        function loadApplications() {
+            allApplications = JSON.parse(localStorage.getItem('patentApplications')) || [];
+            filteredApplications = [...allApplications];
+            displayApplications();
+        }
+        
+        function displayApplications() {
+            const tbody = document.getElementById('applicationsBody');
+            
+            if (filteredApplications.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                            <td colspan="8" class="no-data">
+                                <p>Tidak ada data yang sesuai dengan filter.</p>
+                                <a href="index.html" class="btn-primary">Buat Pendaftaran Baru</a>
+                            </td>
+                        </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = filteredApplications.map(app => {
+                // Blockchain status
+                let blockchainStatus = 'Tidak ada';
+                if (app.blockchain && app.blockchain.transactionHash) {
+                    blockchainStatus = `<span class="blockchain-confirmed">✅ Confirmed</span><br><small>${app.blockchain.transactionHash.substring(0, 10)}...</small>`;
+                }
+                
+                return `
+                    <tr>
+                        <td><strong>${app.referenceNumber}</strong></td>
+                        <td>${app.pemohon.nama}</td>
+                        <td>${app.tanaman.namaTanaman}</td>
+                        <td>${app.tanaman.varietas}</td>
+                        <td>${new Date(app.submissionDate).toLocaleDateString('id-ID')}</td>
+                        <td><span class="status-badge status-${app.status.toLowerCase().replace(' ', '-')}">${app.status}</span></td>
+                        <td>${blockchainStatus}</td>
+                        <td>
+                            <button class="action-btn btn-view" onclick="viewDetails('${app.referenceNumber}')">Lihat</button>
+                            ${app.status === 'Pending Review' ? `
+                                <button class="action-btn btn-approve" onclick="updateStatus('${app.referenceNumber}', 'Approved')">Setuju</button>
+                                <button class="action-btn btn-reject" onclick="updateStatus('${app.referenceNumber}', 'Rejected')">Tolak</button>
+                            ` : ''}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        function updateStats() {
+            const total = allApplications.length;
+            const pending = allApplications.filter(app => app.status === 'Pending Review').length;
+            const approved = allApplications.filter(app => app.status === 'Approved').length;
+            const rejected = allApplications.filter(app => app.status === 'Rejected').length;
+            
+            document.getElementById('totalApplications').textContent = total;
+            document.getElementById('pendingApplications').textContent = pending;
+            document.getElementById('approvedApplications').textContent = approved;
+            document.getElementById('rejectedApplications').textContent = rejected;
+        }
+        
+        function applyFilters() {
+            const statusFilter = document.getElementById('statusFilter').value;
+            const searchInput = document.getElementById('searchInput').value.toLowerCase();
+            const dateFilter = document.getElementById('dateFilter').value;
+            
+            filteredApplications = allApplications.filter(app => {
+                const matchStatus = !statusFilter || app.status === statusFilter;
+                const matchSearch = !searchInput || 
+                    app.pemohon.nama.toLowerCase().includes(searchInput) ||
+                    app.pemohon.email.toLowerCase().includes(searchInput) ||
+                    app.tanaman.namaTanaman.toLowerCase().includes(searchInput) ||
+                    app.tanaman.varietas.toLowerCase().includes(searchInput);
+                const matchDate = !dateFilter || 
+                    new Date(app.submissionDate).toDateString() === new Date(dateFilter).toDateString();
+                
+                return matchStatus && matchSearch && matchDate;
+            });
+            
+            displayApplications();
+        }
+        
+        function clearFilters() {
+            document.getElementById('statusFilter').value = '';
+            document.getElementById('searchInput').value = '';
+            document.getElementById('dateFilter').value = '';
+            filteredApplications = [...allApplications];
+            displayApplications();
+        }
+        
+        function viewDetails(referenceNumber) {
+            const app = allApplications.find(a => a.referenceNumber === referenceNumber);
+            if (!app) return;
+            
+            const modalContent = document.getElementById('modalContent');
+            modalContent.innerHTML = `
+                <div class="detail-section">
+                    <h4>📋 Informasi Pemohon</h4>
+                    <div class="detail-row"><div class="detail-label">Nama:</div><div class="detail-value">${app.pemohon.nama}</div></div>
+                    <div class="detail-row"><div class="detail-label">No. Identitas:</div><div class="detail-value">${app.pemohon.nomorIdentitas}</div></div>
+                    <div class="detail-row"><div class="detail-label">Alamat:</div><div class="detail-value">${app.pemohon.alamat}</div></div>
+                    <div class="detail-row"><div class="detail-label">Email:</div><div class="detail-value">${app.pemohon.email}</div></div>
+                    <div class="detail-row"><div class="detail-label">No. Telepon:</div><div class="detail-value">${app.pemohon.noTelpon}</div></div>
+                    <div class="detail-row"><div class="detail-label">Tipe Pemohon:</div><div class="detail-value">${app.pemohon.typePemohon}</div></div>
+                </div>
+                
+                <div class="detail-section">
+                    <h4>🌱 Informasi Tanaman</h4>
+                    <div class="detail-row"><div class="detail-label">Nama Tanaman:</div><div class="detail-value">${app.tanaman.namaTanaman}</div></div>
+                    <div class="detail-row"><div class="detail-label">Varietas:</div><div class="detail-value">${app.tanaman.varietas}</div></div>
+                    <div class="detail-row"><div class="detail-label">Kode ID:</div><div class="detail-value">${app.tanaman.codeIdentifikasi}</div></div>
+                    <div class="detail-row"><div class="detail-label">Deskripsi:</div><div class="detail-value">${app.tanaman.deskripsi}</div></div>
+                    <div class="detail-row"><div class="detail-label">Gambar:</div><div class="detail-value">${app.tanaman.gambarCount} file</div></div>
+                </div>
+                
+                <div class="detail-section">
+                    <h4>🔍 Informasi Penemuan</h4>
+                    <div class="detail-row"><div class="detail-label">Lokasi:</div><div class="detail-value">${app.penemuan.lokasiPenemuan}</div></div>
+                    <div class="detail-row"><div class="detail-label">Tanggal:</div><div class="detail-value">${new Date(app.penemuan.tanggalPenemuan).toLocaleDateString('id-ID')}</div></div>
+                    <div class="detail-row"><div class="detail-label">Metode:</div><div class="detail-value">${app.penemuan.metodePengembangan}</div></div>
+                    <div class="detail-row"><div class="detail-label">Keunggulan:</div><div class="detail-value">${app.penemuan.keunggulanTanaman}</div></div>
+                </div>
+                
+                <div class="detail-section">
+                    <h4>📄 Hak Kepemilikan</h4>
+                    <div class="detail-row"><div class="detail-label">Hak:</div><div class="detail-value">${app.kepemilikan.hakKepemilikan}</div></div>
+                    <div class="detail-row"><div class="detail-label">No. Dokumen:</div><div class="detail-value">${app.kepemilikan.nomorDokumen}</div></div>
+                    <div class="detail-row"><div class="detail-label">Dokumen:</div><div class="detail-value">${app.kepemilikan.dokumenCount} file</div></div>
+                </div>
+                
+                <div class="detail-section">
+                    <h4>📊 Status</h4>
+                    <div class="detail-row"><div class="detail-label">Status:</div><div class="detail-value"><span class="status-badge status-${app.status.toLowerCase().replace(' ', '-')}">${app.status}</span></div></div>
+                    <div class="detail-row"><div class="detail-label">Tanggal Submit:</div><div class="detail-value">${new Date(app.submissionDate).toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</div></div>
+                </div>
+                
+                ${app.blockchain && app.blockchain.transactionHash ? `
+                <div class="detail-section">
+                    <h4>⛓️ Informasi Blockchain</h4>
+                    <div class="detail-row"><div class="detail-label">Status Blockchain:</div><div class="detail-value"><span class="blockchain-confirmed">✅ Confirmed</span></div></div>
+                    <div class="detail-row"><div class="detail-label">Patent ID:</div><div class="detail-value">${app.blockchain.patentId || '-'}</div></div>
+                    <div class="detail-row"><div class="detail-label">Transaction Hash:</div><div class="detail-value" style="font-family: monospace; font-size: 0.8rem; word-break: break-all;">${app.blockchain.transactionHash}</div></div>
+                    <div class="detail-row"><div class="detail-label">Block Number:</div><div class="detail-value">${app.blockchain.blockNumber || '-'}</div></div>
+                    <div class="detail-row"><div class="detail-label">Gas Used:</div><div class="detail-value">${app.blockchain.gasUsed || '-'}</div></div>
+                </div>
+                ` : ''}
+            `;
+            
+            document.getElementById('detailModal').style.display = 'block';
+        }
+        
+        function closeModal() {
+            document.getElementById('detailModal').style.display = 'none';
+        }
+        
+        function updateStatus(referenceNumber, newStatus) {
+            const appIndex = allApplications.findIndex(a => a.referenceNumber === referenceNumber);
+            if (appIndex !== -1) {
+                allApplications[appIndex].status = newStatus;
+                allApplications[appIndex].statusUpdateDate = new Date().toISOString();
+                
+                localStorage.setItem('patentApplications', JSON.stringify(allApplications));
+                
+                loadApplications();
+                updateStats();
+                
+                alert(`Status pendaftaran ${referenceNumber} berhasil diubah menjadi: ${newStatus}`);
+            }
+        }
+        
+        function refreshData() {
+            loadApplications();
+            updateStats();
+            clearFilters();
+            alert('Data berhasil di-refresh!');
+        }
+        
+        function exportData() {
+            if (filteredApplications.length === 0) {
+                alert('Tidak ada data untuk diekspor.');
+                return;
+            }
+            
+            const csvContent = generateCSV(filteredApplications);
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            
+            if (link.download !== undefined) {
+                const url = URL.createObjectURL(blob);
+                link.setAttribute('href', url);
+                link.setAttribute('download', `patent_applications_${new Date().toISOString().split('T')[0]}.csv`);
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+        }
+        
+        function generateCSV(data) {
+            const headers = [
+                'No Referensi', 'Nama Pemohon', 'Email', 'No Telepon', 'Tipe Pemohon',
+                'Nama Tanaman', 'Varietas', 'Kode ID', 'Lokasi Penemuan', 'Tanggal Penemuan',
+                'Metode Pengembangan', 'Hak Kepemilikan', 'Status', 'Tanggal Submit'
+            ];
+            
+            const rows = data.map(app => [
+                app.referenceNumber,
+                app.pemohon.nama,
+                app.pemohon.email,
+                app.pemohon.noTelpon,
+                app.pemohon.typePemohon,
+                app.tanaman.namaTanaman,
+                app.tanaman.varietas,
+                app.tanaman.codeIdentifikasi,
+                app.penemuan.lokasiPenemuan,
+                new Date(app.penemuan.tanggalPenemuan).toLocaleDateString('id-ID'),
+                app.penemuan.metodePengembangan,
+                app.kepemilikan.hakKepemilikan,
+                app.status,
+                new Date(app.submissionDate).toLocaleDateString('id-ID')
+            ]);
+            
+            return [headers, ...rows].map(row => 
+                row.map(field => `"${field}"`).join(',')
+            ).join('\n');
+        }
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('detailModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>

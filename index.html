@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pendaftaran Hak Paten Tanaman Aglonema</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌿 Pendaftaran Hak Paten Tanaman Aglonema</h1>
+            <p>Sistem Pendaftaran Hak Kekayaan Intelektual Tanaman</p>
+        </header>
+
+        <form id="patentForm" class="patent-form">
+            <!-- Data Pemohon -->
+            <!-- Wallet Connection Section -->
+             <section class="form-section wallet-section">
+                 <h2>🔗 Koneksi Blockchain</h2>
+                 <div class="wallet-info">
+                     <button type="button" id="connectWallet" class="btn-primary">Hubungkan Wallet</button>
+                     <div id="walletStatus" class="wallet-status" style="display: none;">
+                         <p>✅ Wallet Terhubung</p>
+                         <p id="walletAddress"></p>
+                         <p id="networkInfo"></p>
+                     </div>
+                 </div>
+             </section>
+             
+             <section class="form-section">
+                 <h2>📋 Data Pemohon</h2>
+                <div class="form-group">
+                    <label for="nama">Nama Lengkap *</label>
+                    <input type="text" id="nama" name="nama" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="nomorIdentitas">Nomor Identitas (KTP/Passport) *</label>
+                    <input type="text" id="nomorIdentitas" name="nomorIdentitas" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="alamat">Alamat Lengkap *</label>
+                    <textarea id="alamat" name="alamat" rows="3" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="noTelpon">No. Telepon *</label>
+                    <input type="tel" id="noTelpon" name="noTelpon" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="gmail">Email *</label>
+                    <input type="email" id="gmail" name="gmail" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="typePemohon">Tipe Pemohon *</label>
+                    <select id="typePemohon" name="typePemohon" required>
+                        <option value="">Pilih Tipe Pemohon</option>
+                        <option value="individu">Individu</option>
+                        <option value="perusahaan">Perusahaan</option>
+                        <option value="institusi">Institusi Penelitian</option>
+                        <option value="universitas">Universitas</option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- Informasi Tanaman -->
+            <section class="form-section">
+                <h2>🌱 Informasi Tanaman</h2>
+                <div class="form-group">
+                    <label for="namaTanaman">Nama Tanaman *</label>
+                    <input type="text" id="namaTanaman" name="namaTanaman" value="Aglonema" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="varietas">Varietas *</label>
+                    <input type="text" id="varietas" name="varietas" placeholder="Contoh: Red Emerald, Silver Queen, dll" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="codeIdentifikasi">Code Identifikasi *</label>
+                    <input type="text" id="codeIdentifikasi" name="codeIdentifikasi" placeholder="Contoh: AGL-001-2024" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="deskripsi">Deskripsi Tanaman *</label>
+                    <textarea id="deskripsi" name="deskripsi" rows="4" placeholder="Jelaskan karakteristik fisik, warna daun, pola, ukuran, dll" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="gambar">Gambar Tanaman *</label>
+                    <input type="file" id="gambar" name="gambar" accept="image/*" multiple required>
+                    <small>Upload foto tanaman (maksimal 5 foto, format: JPG, PNG)</small>
+                </div>
+            </section>
+
+            <!-- Detail Penemuan -->
+            <section class="form-section">
+                <h2>🔬 Detail Penemuan</h2>
+                <div class="form-group">
+                    <label for="lokasiPenemuan">Lokasi Penemuan *</label>
+                    <input type="text" id="lokasiPenemuan" name="lokasiPenemuan" placeholder="Contoh: Bogor, Jawa Barat" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="tanggalPenemuan">Tanggal Penemuan/Pembiakan *</label>
+                    <input type="date" id="tanggalPenemuan" name="tanggalPenemuan" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="metodePengembangan">Metode Pengembangan *</label>
+                    <select id="metodePengembangan" name="metodePengembangan" required>
+                        <option value="">Pilih Metode</option>
+                        <option value="hibridisasi">Hibridisasi</option>
+                        <option value="mutasi">Mutasi</option>
+                        <option value="seleksi">Seleksi</option>
+                        <option value="kultur-jaringan">Kultur Jaringan</option>
+                        <option value="lainnya">Lainnya</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="keunggulanTanaman">Keunggulan Tanaman *</label>
+                    <textarea id="keunggulanTanaman" name="keunggulanTanaman" rows="4" placeholder="Jelaskan keunggulan unik dari varietas ini (tahan penyakit, warna unik, dll)" required></textarea>
+                </div>
+            </section>
+
+            <!-- Hak Kepemilikan -->
+            <section class="form-section">
+                <h2>📜 Hak Kepemilikan</h2>
+                <div class="form-group">
+                    <label for="hakKepemilikan">Status Hak Kepemilikan *</label>
+                    <select id="hakKepemilikan" name="hakKepemilikan" required>
+                        <option value="">Pilih Status</option>
+                        <option value="pemilik-tunggal">Pemilik Tunggal</option>
+                        <option value="pemilik-bersama">Pemilik Bersama</option>
+                        <option value="atas-nama-institusi">Atas Nama Institusi</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="nomorDokumen">Nomor Dokumen Pendukung</label>
+                    <input type="text" id="nomorDokumen" name="nomorDokumen" placeholder="Nomor sertifikat, izin penelitian, dll">
+                </div>
+                
+                <div class="form-group">
+                    <label for="dokumenPendukung">Upload Dokumen Pendukung</label>
+                    <input type="file" id="dokumenPendukung" name="dokumenPendukung" accept=".pdf,.doc,.docx" multiple>
+                    <small>Upload dokumen pendukung (PDF, DOC, DOCX)</small>
+                </div>
+            </section>
+
+            <!-- Pernyataan -->
+            <section class="form-section">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="pernyataan" name="pernyataan" required>
+                    <label for="pernyataan">Saya menyatakan bahwa semua informasi yang diberikan adalah benar dan saya bertanggung jawab penuh atas kebenaran data tersebut.</label>
+                </div>
+            </section>
+
+            <!-- Submit Button -->
+            <div class="form-actions">
+                <button type="button" class="btn-secondary" onclick="resetForm()">Reset Form</button>
+                <button type="submit" class="btn-primary">Daftar Hak Paten</button>
+            </div>
+        </form>
+    </div>
+
+    <script src="blockchain.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

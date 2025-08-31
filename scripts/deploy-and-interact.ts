@@ -1,0 +1,110 @@
+import hre from "hardhat";
+
+async function main() {
+  console.log("🚀 Deploying and Testing Patent Smart Contract...");
+  console.log("==================================================");
+  
+  try {
+    // Deploy the Patent contract
+    console.log("📄 Deploying Patent contract...");
+    const Patent = await hre.ethers.getContractFactory("Patent");
+    const patent = await Patent.deploy();
+    
+    await patent.waitForDeployment();
+    const patentAddress = await patent.getAddress();
+    
+    console.log("✅ Patent contract deployed to:", patentAddress);
+    
+    // Get deployer info
+    const [deployer] = await hre.ethers.getSigners();
+    console.log("👤 Deployed by account:", deployer.address);
+    
+    // Verify initial state
+    console.log("\n🔍 Verifying initial state...");
+    const totalPatents = await patent.getTotalPatents();
+    console.log("📊 Total patents:", totalPatents.toString());
+    
+    // Test 1: Register a patent
+    console.log("\n📝 Test 1: Registering a patent...");
+    const registerTx = await patent.registerPatent(
+      "AI-Powered Patent System",
+      "An innovative system for managing patents using artificial intelligence and blockchain technology",
+      "John Doe",
+      "Technology",
+      "QmAIPatentHash123456789",
+      15 // 15 years validity
+    );
+    
+    await registerTx.wait();
+    console.log("✅ Patent registered successfully!");
+    
+    // Test 2: Get patent details
+    console.log("\n📋 Test 2: Getting patent details...");
+    const patentData = await patent.getPatent(1);
+    console.log("📊 Title:", patentData.title);
+    console.log("📊 Inventor:", patentData.inventor);
+    console.log("📊 Owner:", patentData.owner);
+    console.log("📊 Category:", patentData.category);
+    console.log("📊 Active:", patentData.isActive);
+    
+    // Test 3: Register another patent
+    console.log("\n📝 Test 3: Registering second patent...");
+    const registerTx2 = await patent.registerPatent(
+      "Blockchain Patent Registry",
+      "A decentralized patent registry system using blockchain technology",
+      "Jane Smith",
+      "Blockchain",
+      "QmBlockchainPatentHash987654321",
+      20 // 20 years validity
+    );
+    
+    await registerTx2.wait();
+    console.log("✅ Second patent registered successfully!");
+    
+    // Test 4: Get patents by owner
+    console.log("\n👤 Test 4: Getting patents by owner...");
+    const ownerPatents = await patent.getPatentsByOwner(deployer.address);
+    console.log("✅ Patents owned by deployer:", ownerPatents.map(id => id.toString()));
+    
+    // Test 5: Transfer patent
+    console.log("\n🔄 Test 5: Transferring patent...");
+    const [, user1] = await hre.ethers.getSigners();
+    const transferTx = await patent.transferPatent(1, user1.address);
+    await transferTx.wait();
+    console.log("✅ Patent transferred to:", user1.address);
+    
+    // Verify transfer
+    const updatedPatentData = await patent.getPatent(1);
+    console.log("📊 New owner:", updatedPatentData.owner);
+    
+    // Test 6: Update IPFS hash (as new owner)
+    console.log("\n🔗 Test 6: Updating IPFS hash...");
+    const newIpfsHash = "QmUpdatedPatentHash987654321";
+    const updateTx = await patent.connect(user1).updatePatentIPFS(1, newIpfsHash);
+    await updateTx.wait();
+    console.log("✅ IPFS hash updated successfully!");
+    
+    // Final summary
+    console.log("\n📊 Final Summary:");
+    const finalCount = await patent.getTotalPatents();
+    console.log("📊 Total patents registered:", finalCount.toString());
+    
+    console.log("\n🎉 All Patent Smart Contract tests completed successfully!");
+    console.log("==================================================");
+    console.log("📍 Contract Address:", patentAddress);
+    console.log("🔗 Network: Localhost (Hardhat)");
+    console.log("✅ Ready for integration with frontend!");
+    
+  } catch (error) {
+    console.error("❌ Deployment/Testing failed:");
+    console.error(error);
+    process.exitCode = 1;
+  }
+}
+
+// Handle errors
+main().catch((error) => {
+  console.error("❌ Script failed:");
+  console.error(error);
+  process.exitCode = 1;
+});

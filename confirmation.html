@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Konfirmasi Pendaftaran - Hak Paten Tanaman Aglonema</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .confirmation-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .success-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: #4CAF50;
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+        }
+        
+        .reference-number {
+            background: #e8f5e8;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            margin: 1rem 0;
+            border-left: 4px solid #4CAF50;
+        }
+        
+        .detail-section {
+            margin: 1.5rem 0;
+            padding: 1rem;
+            background: #f9f9f9;
+            border-radius: 8px;
+        }
+        
+        .detail-section h3 {
+            color: #2c5530;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #4CAF50;
+            padding-bottom: 0.5rem;
+        }
+        
+        .detail-row {
+            display: flex;
+            margin: 0.5rem 0;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .detail-label {
+            font-weight: bold;
+            width: 200px;
+            color: #555;
+        }
+        
+        .detail-value {
+            flex: 1;
+            color: #333;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 0.3rem 1rem;
+            background: #fff3cd;
+            color: #856404;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        
+        .action-buttons {
+            text-align: center;
+            margin-top: 2rem;
+            gap: 1rem;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+            padding: 0.8rem 2rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+        
+        .next-steps {
+            background: #e3f2fd;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 2rem;
+            border-left: 4px solid #2196F3;
+        }
+        
+        .next-steps h3 {
+            color: #1976D2;
+            margin-bottom: 1rem;
+        }
+        
+        .next-steps ul {
+            margin: 0;
+            padding-left: 1.5rem;
+        }
+        
+        .next-steps li {
+            margin: 0.5rem 0;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="confirmation-container">
+        <div class="success-header">
+            <div class="success-icon">✓</div>
+            <h1>Pendaftaran Berhasil!</h1>
+            <p>Terima kasih telah mendaftarkan hak paten tanaman Aglonema Anda.</p>
+        </div>
+        
+        <div class="reference-number">
+            <h3>Nomor Referensi Pendaftaran</h3>
+            <h2 id="referenceNumber">-</h2>
+            <p>Simpan nomor ini untuk melacak status pendaftaran Anda</p>
+        </div>
+        
+        <div class="detail-section">
+            <h3>📋 Informasi Pemohon</h3>
+            <div class="detail-row">
+                <div class="detail-label">Nama:</div>
+                <div class="detail-value" id="nama">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Nomor Identitas:</div>
+                <div class="detail-value" id="nomorIdentitas">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Email:</div>
+                <div class="detail-value" id="email">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">No. Telepon:</div>
+                <div class="detail-value" id="noTelpon">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Tipe Pemohon:</div>
+                <div class="detail-value" id="typePemohon">-</div>
+            </div>
+        </div>
+        
+        <div class="detail-section">
+            <h3>🌱 Informasi Tanaman</h3>
+            <div class="detail-row">
+                <div class="detail-label">Nama Tanaman:</div>
+                <div class="detail-value" id="namaTanaman">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Varietas:</div>
+                <div class="detail-value" id="varietas">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Kode Identifikasi:</div>
+                <div class="detail-value" id="codeIdentifikasi">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Lokasi Penemuan:</div>
+                <div class="detail-value" id="lokasiPenemuan">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Tanggal Penemuan:</div>
+                <div class="detail-value" id="tanggalPenemuan">-</div>
+            </div>
+        </div>
+        
+        <div class="detail-section">
+            <h3>📊 Status Pendaftaran</h3>
+            <div class="detail-row">
+                <div class="detail-label">Status:</div>
+                <div class="detail-value">
+                    <span class="status-badge" id="status">Pending Review</span>
+                </div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Tanggal Submit:</div>
+                <div class="detail-value" id="submissionDate">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Gambar Diunggah:</div>
+                <div class="detail-value" id="gambarCount">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Dokumen Pendukung:</div>
+                <div class="detail-value" id="dokumenCount">-</div>
+            </div>
+        </div>
+        
+        <div class="detail-section" id="blockchainSection" style="display: none;">
+            <h3>⛓️ Informasi Blockchain</h3>
+            <div class="detail-row">
+                <div class="detail-label">Status Blockchain:</div>
+                <div class="detail-value" id="blockchainStatus">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Patent ID:</div>
+                <div class="detail-value" id="patentId">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Transaction Hash:</div>
+                <div class="detail-value" id="transactionHash" style="font-family: monospace; font-size: 0.8rem; word-break: break-all;">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Block Number:</div>
+                <div class="detail-value" id="blockNumber">-</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Gas Used:</div>
+                <div class="detail-value" id="gasUsed">-</div>
+            </div>
+        </div>
+        
+        <div class="next-steps">
+            <h3>🔄 Langkah Selanjutnya</h3>
+            <ul>
+                <li><strong>Review Dokumen:</strong> Tim kami akan meninjau dokumen Anda dalam 3-5 hari kerja</li>
+                <li><strong>Verifikasi:</strong> Jika diperlukan, kami akan menghubungi Anda untuk klarifikasi</li>
+                <li><strong>Pemeriksaan Teknis:</strong> Tanaman akan diperiksa oleh ahli botani</li>
+                <li><strong>Keputusan:</strong> Anda akan menerima keputusan dalam 14-21 hari kerja</li>
+                <li><strong>Notifikasi:</strong> Semua update akan dikirim ke email yang terdaftar</li>
+            </ul>
+        </div>
+        
+        <div class="action-buttons">
+            <a href="index.html" class="btn-secondary">Daftar Lagi</a>
+            <a href="admin.html" class="btn-secondary">Lihat Dashboard</a>
+            <button onclick="window.print()" class="btn-secondary">Cetak Konfirmasi</button>
+        </div>
+    </div>
+    
+    <script>
+        // Load and display confirmation data
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const refNumber = urlParams.get('ref');
+            
+            // Get current application data
+            const applicationData = JSON.parse(localStorage.getItem('currentApplication'));
+            
+            if (applicationData) {
+                // Display reference number
+                document.getElementById('referenceNumber').textContent = applicationData.referenceNumber;
+                
+                // Display applicant info
+                document.getElementById('nama').textContent = applicationData.pemohon.nama;
+                document.getElementById('nomorIdentitas').textContent = applicationData.pemohon.nomorIdentitas;
+                document.getElementById('email').textContent = applicationData.pemohon.email;
+                document.getElementById('noTelpon').textContent = applicationData.pemohon.noTelpon;
+                document.getElementById('typePemohon').textContent = applicationData.pemohon.typePemohon;
+                
+                // Display plant info
+                document.getElementById('namaTanaman').textContent = applicationData.tanaman.namaTanaman;
+                document.getElementById('varietas').textContent = applicationData.tanaman.varietas;
+                document.getElementById('codeIdentifikasi').textContent = applicationData.tanaman.codeIdentifikasi;
+                document.getElementById('lokasiPenemuan').textContent = applicationData.penemuan.lokasiPenemuan;
+                document.getElementById('tanggalPenemuan').textContent = new Date(applicationData.penemuan.tanggalPenemuan).toLocaleDateString('id-ID');
+                
+                // Display status info
+                document.getElementById('status').textContent = applicationData.status;
+                document.getElementById('submissionDate').textContent = new Date(applicationData.submissionDate).toLocaleDateString('id-ID', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                document.getElementById('gambarCount').textContent = applicationData.tanaman.gambarCount + ' file';
+                document.getElementById('dokumenCount').textContent = applicationData.kepemilikan.dokumenCount + ' file';
+                
+                // Display blockchain info if available
+                displayBlockchainInfo(applicationData);
+                
+                // Send email notification (simulation)
+                simulateEmailNotification(applicationData);
+            } else {
+                alert('Data pendaftaran tidak ditemukan. Silakan daftar ulang.');
+                window.location.href = 'index.html';
+            }
+        });
+        
+        function displayBlockchainInfo(data) {
+            if (data.blockchain && data.blockchain.transactionHash) {
+                document.getElementById('blockchainSection').style.display = 'block';
+                document.getElementById('blockchainStatus').textContent = data.blockchain.status || 'Confirmed';
+                document.getElementById('patentId').textContent = data.blockchain.patentId || data.referenceNumber;
+                document.getElementById('transactionHash').textContent = data.blockchain.transactionHash;
+                document.getElementById('blockNumber').textContent = data.blockchain.blockNumber || '-';
+                document.getElementById('gasUsed').textContent = data.blockchain.gasUsed ? data.blockchain.gasUsed + ' gas' : '-';
+            }
+        }
+        
+        function simulateEmailNotification(data) {
+            console.log('📧 Email Notification Sent:');
+            console.log('To:', data.pemohon.email);
+            console.log('Subject: Konfirmasi Pendaftaran Hak Paten - ' + data.referenceNumber);
+            console.log('Content: Pendaftaran hak paten tanaman Anda telah berhasil disubmit.');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Contract Testing Interface</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #e9ecef;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        input {
+            padding: 8px;
+            margin: 5px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Smart Contract Counter Testing Interface</h1>
+        
+        <div class="test-section">
+            <h3>📱 Wallet Connection</h3>
+            <button onclick="connectWallet()">Connect MetaMask</button>
+            <div id="walletStatus" class="result">Not connected</div>
+        </div>
+        
+        <div class="test-section">
+            <h3>📖 Read Counter Value</h3>
+            <button onclick="readCounter()">Read Current X Value</button>
+            <div id="counterValue" class="result">Click to read value</div>
+        </div>
+        
+        <div class="test-section">
+            <h3>➕ Increment Counter</h3>
+            <button onclick="incrementCounter()">Call inc() Function</button>
+            <div id="incrementResult" class="result">Click to increment</div>
+        </div>
+        
+        <div class="test-section">
+            <h3>🔢 Increment By Amount</h3>
+            <input type="number" id="incByAmount" placeholder="Enter amount" value="3" min="1">
+            <button onclick="incrementByAmount()">Call incBy() Function</button>
+            <div id="incByResult" class="result">Enter amount and click to increment</div>
+        </div>
+        
+        <div class="test-section">
+            <h3>📊 Contract Information</h3>
+            <div id="contractInfo" class="result">
+                <strong>Contract Address:</strong> 0x663F3ad617193148711d28f5334eE4Ed07016602<br>
+                <strong>Network:</strong> Hardhat Localhost (Chain ID: 31337)<br>
+                <strong>Status:</strong> <span id="contractStatus">Not checked</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+    <script>
+        const contractAddress = '0x663F3ad617193148711d28f5334eE4Ed07016602';
+        const contractABI = [
+            {
+                "inputs": [],
+                "name": "x",
+                "outputs": [{"internalType": "uint256", "name": "", "type": "uint256"}],
+                "stateMutability": "view",
+                "type": "function"
+            },
+            {
+                "inputs": [],
+                "name": "inc",
+                "outputs": [],
+                "stateMutability": "nonpayable",
+                "type": "function"
+            },
+            {
+                "inputs": [{"internalType": "uint256", "name": "by", "type": "uint256"}],
+                "name": "incBy",
+                "outputs": [],
+                "stateMutability": "nonpayable",
+                "type": "function"
+            }
+        ];
+        
+        let provider, signer, contract;
+        
+        async function connectWallet() {
+            try {
+                if (typeof window.ethereum !== 'undefined') {
+                    await window.ethereum.request({ method: 'eth_requestAccounts' });
+                    provider = new ethers.providers.Web3Provider(window.ethereum);
+                    signer = provider.getSigner();
+                    contract = new ethers.Contract(contractAddress, contractABI, signer);
+                    
+                    const address = await signer.getAddress();
+                    document.getElementById('walletStatus').innerHTML = `✅ Connected: ${address}`;
+                    document.getElementById('walletStatus').className = 'result success';
+                    document.getElementById('contractStatus').textContent = 'Connected';
+                } else {
+                    throw new Error('MetaMask not installed');
+                }
+            } catch (error) {
+                document.getElementById('walletStatus').innerHTML = `❌ Error: ${error.message}`;
+                document.getElementById('walletStatus').className = 'result error';
+            }
+        }
+        
+        async function readCounter() {
+            try {
+                if (!contract) {
+                    throw new Error('Please connect wallet first');
+                }
+                
+                const value = await contract.x();
+                document.getElementById('counterValue').innerHTML = `✅ Current X value: ${value.toString()}`;
+                document.getElementById('counterValue').className = 'result success';
+            } catch (error) {
+                document.getElementById('counterValue').innerHTML = `❌ Error: ${error.message}`;
+                document.getElementById('counterValue').className = 'result error';
+            }
+        }
+        
+        async function incrementCounter() {
+            try {
+                if (!contract) {
+                    throw new Error('Please connect wallet first');
+                }
+                
+                document.getElementById('incrementResult').innerHTML = '⏳ Processing transaction...';
+                document.getElementById('incrementResult').className = 'result';
+                
+                const tx = await contract.inc();
+                document.getElementById('incrementResult').innerHTML = `⏳ Transaction sent: ${tx.hash}`;
+                
+                await tx.wait();
+                document.getElementById('incrementResult').innerHTML = `✅ Transaction confirmed! Hash: ${tx.hash}`;
+                document.getElementById('incrementResult').className = 'result success';
+                
+                // Auto-refresh counter value
+                setTimeout(readCounter, 1000);
+            } catch (error) {
+                document.getElementById('incrementResult').innerHTML = `❌ Error: ${error.message}`;
+                document.getElementById('incrementResult').className = 'result error';
+            }
+        }
+        
+        async function incrementByAmount() {
+            try {
+                if (!contract) {
+                    throw new Error('Please connect wallet first');
+                }
+                
+                const amount = document.getElementById('incByAmount').value;
+                if (!amount || amount <= 0) {
+                    throw new Error('Please enter a positive number');
+                }
+                
+                document.getElementById('incByResult').innerHTML = '⏳ Processing transaction...';
+                document.getElementById('incByResult').className = 'result';
+                
+                const tx = await contract.incBy(amount);
+                document.getElementById('incByResult').innerHTML = `⏳ Transaction sent: ${tx.hash}`;
+                
+                await tx.wait();
+                document.getElementById('incByResult').innerHTML = `✅ Transaction confirmed! Incremented by ${amount}. Hash: ${tx.hash}`;
+                document.getElementById('incByResult').className = 'result success';
+                
+                // Auto-refresh counter value
+                setTimeout(readCounter, 1000);
+            } catch (error) {
+                document.getElementById('incByResult').innerHTML = `❌ Error: ${error.message}`;
+                document.getElementById('incByResult').className = 'result error';
+            }
+        }
+        
+        // Auto-connect if already connected
+        window.addEventListener('load', async () => {
+            if (typeof window.ethereum !== 'undefined') {
+                const accounts = await window.ethereum.request({ method: 'eth_accounts' });
+                if (accounts.length > 0) {
+                    connectWallet();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
